@@ -45,6 +45,17 @@ if (gameRoom instanceof HTMLElement) {
   const dialogueSoundPath = "sounds/SND_TXT1.wav";
   const menuSoundPath = "sounds/snd_movemenu.wav";
   const saveSoundPath = "sounds/snd_heal_c.wav";
+  const preloadedAudio = new Map(
+    [dialogueSoundPath, saveSoundPath, menuSoundPath, ...pianoSamples].map((source) => {
+      const audio = new Audio(source);
+      audio.preload = "auto";
+      audio.addEventListener("error", () => {
+        console.error(`Could not preload audio: ${source}`, audio.error);
+      }, { once: true });
+      audio.load();
+      return [source, audio];
+    })
+  );
   const dialogueSoundCharacter = /[\p{L}\p{N}]/u;
   const profileText = {
     education: "Textbooks and math olympiad medals line the shelves. You entered Computer Engineering at ADA University with 660.9/700 SEC points, earning silver at AIMO & FISO and bronze at the Turkiye Math Olympiad.",
@@ -385,7 +396,16 @@ if (gameRoom instanceof HTMLElement) {
   }
 
   function playSound(source, volume, playbackRate = 1, onError) {
-    const audio = new Audio(source);
+    const preloaded = preloadedAudio.get(source);
+    if (!preloaded) {
+      const error = new Error(`No preloaded audio found for: ${source}`);
+      console.error(error.message);
+      if (onError) onError(error);
+      return null;
+    }
+
+    const audio = preloaded.cloneNode(true);
+    audio.currentTime = 0;
     audio.volume = volume;
     audio.playbackRate = playbackRate;
     audio.addEventListener("error", () => {
