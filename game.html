@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explore Madina Guliyeva's interactive Undertale-inspired pixel room.">
+    <title>Interactive Room — Madina Guliyeva</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
+  </head>
+  <body class="site-page game-page">
+    <header class="site-header">
+      <nav class="site-nav container" aria-label="Main navigation">
+        <a class="brand" href="index.html">MADINA GULIYEVA</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
+          <span class="sr-only">Toggle navigation</span><span></span><span></span><span></span>
+        </button>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="game.html" aria-current="page">Save Point</a></li>
+        </ul>
+        <a class="nav-github" href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository">
+          <svg class="github-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-1.86c-3.1.67-3.75-1.32-3.75-1.32-.5-1.29-1.23-1.63-1.23-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.71 2.6 1.22 3.24.93.1-.72.39-1.22.7-1.5-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.21 1.15-2.99-.11-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.05-1.14 3.05-1.14.61 1.53.22 2.67.11 2.95.72.78 1.14 1.77 1.14 2.99 0 4.29-2.61 5.24-5.1 5.51.4.35.75 1.03.75 2.08V22c0 .29.2.63.76.52A11.1 11.1 0 0 0 12 .9Z"/></svg>
+        </a>
+      </nav>
+    </header>
+
+    <main class="game-main container">
+      <div class="game-heading">
+        <p class="eyebrow"><span class="eyebrow-line"></span> A LITTLE SIDE QUEST <span class="eyebrow-separator">/</span> TAKE YOUR TIME</p>
+        <h1>Despite everything, it's still you.</h1>
+        <p class="page-lead game-subheading">Use WASD or arrow keys to walk around. Press E or click objects to inspect.</p>
+      </div>
+      <section class="game-room" data-game-room tabindex="0" aria-label="Playable pixel-art room. Move with arrow keys or WASD and press E near an object.">
+        <div class="room-world" data-room-world>
+          <div class="interaction-badge" data-interaction-badge hidden aria-live="polite">
+            <span>[ E ] Inspect</span>
+            <img class="soul-icon" src="images/undertale soul imp.png" alt="" aria-hidden="true">
+          </div>
+          <button class="room-prop prop-bookshelf" type="button" data-prop="education" aria-label="Bookshelf: education at ADA University">
+          </button>
+          <button class="room-prop prop-bed" type="button" data-prop="hobbies" data-collision aria-label="Bed: hobbies">
+            <img src="images/bed.png" alt="">
+          </button>
+          <button class="room-prop prop-pc" type="button" data-prop="skills" data-collision aria-label="PC: coding and technical skills">
+            <img src="images/pc.png" alt="">
+          </button>
+          <button class="room-prop prop-piano" type="button" data-prop="piano" data-collision aria-label="Piano: play a one-octave mini piano">
+            <img src="images/piano.png" alt="">
+          </button>
+          <button class="room-prop prop-save" type="button" data-prop="save" aria-label="Undertale save sparkle">
+            <img class="save-sparkle" data-save-sparkle src="images/undertale star 1 imp.png" alt="Twinkling yellow save-point sparkle" draggable="false">
+          </button>
+
+          <div class="game-player" data-player aria-label="Player character">
+            <img data-player-sprite src="images/frisk front st.png" alt="">
+          </div>
+          <div class="game-dialogue" data-dialogue hidden>
+            <div class="dialogue-line"><span class="dialogue-asterisk" aria-hidden="true">*</span><p class="dialogue-text" data-dialogue-text aria-live="polite"></p></div>
+            <div class="piano-controls" data-piano-controls hidden>
+              <div class="piano-note-row" role="group" aria-label="One-octave piano notes">
+                <button type="button" class="piano-note" data-piano-key="0" aria-label="C4, A key"><span>C</span><kbd>A</kbd></button>
+                <button type="button" class="piano-note" data-piano-key="1" aria-label="D4, S key"><span>D</span><kbd>S</kbd></button>
+                <button type="button" class="piano-note" data-piano-key="2" aria-label="E4, D key"><span>E</span><kbd>D</kbd></button>
+                <button type="button" class="piano-note" data-piano-key="3" aria-label="F4, F key"><span>F</span><kbd>F</kbd></button>
+                <button type="button" class="piano-note" data-piano-key="4" aria-label="G4, G key"><span>G</span><kbd>G</kbd></button>
+                <button type="button" class="piano-note" data-piano-key="5" aria-label="A4, H key"><span>A</span><kbd>H</kbd></button>
+                <button type="button" class="piano-note" data-piano-key="6" aria-label="B4, J key"><span>B</span><kbd>J</kbd></button>
+                <button type="button" class="piano-note" data-piano-key="7" aria-label="C5, K key"><span>C</span><kbd>K</kbd></button>
+              </div>
+              <p class="piano-status" data-piano-status aria-live="polite"></p>
+            </div>
+            <button type="button" class="dialogue-continue" data-dialogue-advance>[ Press E or click to continue ] <img class="soul-icon" src="images/undertale soul imp.png" alt="" aria-hidden="true"></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <a class="footer-brand" href="index.html">MG <span>Madina Guliyeva</span></a>
+        <p>© <span data-year></span> Madina Guliyeva</p>
+        <a class="footer-github" href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </footer>
+  </body>
+</html>
