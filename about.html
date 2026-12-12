@@ -3,51 +3,107 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Learn more about Madina Guliyeva, a SITE 1101 student.">
-    <title>About | Madina Guliyeva</title>
+    <meta name="description" content="Learn about Madina Guliyeva's Computer Engineering studies, skills, coursework, and interests.">
+    <title>About — Madina Guliyeva</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <script src="js/script.js" defer></script>
   </head>
-  <body>
+  <body class="site-page about-page">
     <header class="site-header">
       <nav class="site-nav container" aria-label="Main navigation">
-        <a class="brand" href="index.html">Madina Guliyeva<span>.</span></a>
+        <a class="brand" href="index.html">MADINA GULIYEVA</a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
-          <span class="sr-only">Toggle navigation</span>
-          <span></span><span></span><span></span>
+          <span class="sr-only">Toggle navigation</span><span></span><span></span><span></span>
         </button>
         <ul class="nav-links" id="nav-links">
           <li><a href="index.html">Home</a></li>
           <li><a href="about.html" aria-current="page">About</a></li>
           <li><a href="projects.html">Projects</a></li>
+          <li><a href="game.html">Save Point</a></li>
         </ul>
+        <a class="nav-github" href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository">
+          <svg class="github-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-1.86c-3.1.67-3.75-1.32-3.75-1.32-.5-1.29-1.23-1.63-1.23-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.71 2.6 1.22 3.24.93.1-.72.39-1.22.7-1.5-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.21 1.15-2.99-.11-.28-.5-1.42.11-2.95 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.05-1.14 3.05-1.14.61 1.53.22 2.67.11 2.95.72.78 1.14 1.77 1.14 2.99 0 4.29-2.61 5.24-5.1 5.51.4.35.75 1.03.75 2.08V22c0 .29.2.63.76.52A11.1 11.1 0 0 0 12 .9Z"/></svg>
+        </a>
       </nav>
     </header>
 
-    <main class="page-main container">
-      <section class="page-heading">
-        <p class="eyebrow">A LITTLE ABOUT ME</p>
-        <h1>Learning, exploring,<br><span>and finding my own way.</span></h1>
-        <p class="page-lead">I’m Madina, a SITE 1101 student building my skills and discovering what I can create with technology.</p>
-      </section>
-      <section class="content-card about-card">
-        <div class="card-symbol" aria-hidden="true">✳</div>
-        <div>
-          <h2>My learning journey</h2>
-          <p>This portfolio is a place to collect my work, reflect on what I’m learning, and share the small steps that turn ideas into projects.</p>
-          <p>As I continue exploring web design and development, I’ll keep adding new work and details about the things that inspire me.</p>
-        </div>
-      </section>
-      <p class="page-cta">Want to see what I’ve been making? <a class="text-link" href="projects.html">Visit my projects <span aria-hidden="true">→</span></a></p>
+    <main class="about-main container">
+      <header class="about-heading">
+        <p class="eyebrow"><span class="eyebrow-line"></span> PROFILE <span class="eyebrow-separator">/</span> COMPUTER ENGINEERING</p>
+        <h1>About Me</h1>
+        <p class="page-lead">A first-year Computer Engineering student exploring technology, mathematics, music, and the ideas that connect them.</p>
+      </header>
+
+      <div class="about-sections">
+        <section class="about-section" aria-labelledby="background-heading">
+          <header class="about-section-heading">
+            <p class="about-kicker">[ 01 / BACKGROUND &amp; EDUCATION ]</p>
+            <h2 id="background-heading">Where I'm coming from</h2>
+          </header>
+          <div class="about-card-grid about-card-grid-three">
+            <article class="about-card">
+              <h3>Computer Engineering</h3>
+              <p>2026–2030 | BS in Computer Engineering, ADA University: First-year Computer Engineering student (expected graduation in 2030), admitted through the State Examination Center (SEC) with a score of 660.9 out of 700.</p>
+            </article>
+            <article class="about-card">
+              <h3>Academic Achievements</h3>
+              <p>Earned silver medals in both the AIMO and FISO mathematics olympiads, as well as a bronze medal in the Türkiye Mathematics Olympiad.</p>
+            </article>
+            <article class="about-card">
+              <h3>Music Education</h3>
+              <p>Completed a 7-year music school program specializing in piano.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="about-section" aria-labelledby="coursework-heading">
+          <header class="about-section-heading">
+            <p class="about-kicker">[ 02 / SKILLS &amp; COURSEWORK ]</p>
+            <h2 id="coursework-heading">What I'm working on</h2>
+          </header>
+          <div class="about-card-grid about-card-grid-two">
+            <article class="about-card">
+              <h3>Technical Skills</h3>
+              <p>Currently building my skills in Python, HTML, and CSS through university labs and building this portfolio website.</p>
+            </article>
+            <article class="about-card">
+              <h3>SITE 1101 (Principles of Information Systems)</h3>
+              <p>Built breadboard logic gates (AND, OR, NOT, XOR) with Team 5 and Team 36, taught introductory coding at Nur Uşaq Evi for Hour of Code, programmed a line-following LEGO EV3 robot, and developed this portfolio website.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="about-section" aria-labelledby="interests-heading">
+          <header class="about-section-heading">
+            <p class="about-kicker">[ 03 / INTERESTS ]</p>
+            <h2 id="interests-heading">Beyond class</h2>
+          </header>
+          <div class="about-card-grid about-card-grid-three">
+            <article class="about-card">
+              <h3>Music</h3>
+              <p>I play the piano and listen to a mix of classical music and nu-metal.</p>
+            </article>
+            <article class="about-card">
+              <h3>Books &amp; Games</h3>
+              <p>In my free time, I read psychological and philosophical novels—especially works by Franz Kafka, Fyodor Dostoyevsky, and Albert Camus—and play video games, with psychological horror being my favorite genre.</p>
+            </article>
+            <article class="about-card">
+              <h3>Art &amp; Collecting</h3>
+              <p>I enjoy drawing and collecting figurines from the games, movies, and anime I like.</p>
+            </article>
+          </div>
+        </section>
+      </div>
     </main>
 
     <footer class="site-footer">
       <div class="container footer-content">
-        <p>© <span data-year></span> Madina Guliyeva <span class="footer-divider">·</span> Made for SITE 1101</p>
-        <a class="github-link" href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="Visit GitHub">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.31-3.76-1.31-.5-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 .1.76 2.67 4.77 1.9.1-.72.39-1.21.7-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.61 5.23-5.1 5.51.4.35.75 1.02.75 2.06v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
-          <span>GitHub</span>
-        </a>
+        <a class="footer-brand" href="index.html">MG <span>Madina Guliyeva</span></a>
+        <p>© <span data-year></span> Madina Guliyeva</p>
+        <a class="footer-github" href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
       </div>
     </footer>
   </body>
