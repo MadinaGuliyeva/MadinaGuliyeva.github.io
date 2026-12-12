@@ -25,9 +25,14 @@ const gameRoom = document.querySelector("[data-game-room]");
 if (gameRoom instanceof HTMLElement) {
   const world = gameRoom.querySelector("[data-room-world]");
   const player = gameRoom.querySelector("[data-player]");
+  const deskCollision = gameRoom.querySelector("[data-desk-collision]");
+  const carpetCanvas = document.createElement("canvas");
+  const ctx = carpetCanvas.getContext("2d");
+  const carpetImage = new Image();
+  const deskImg = new Image();
   const playerSprite = gameRoom.querySelector("[data-player-sprite]");
   const props = Array.from(gameRoom.querySelectorAll("[data-prop]"));
-  const collisionProps = props.filter((prop) => prop.hasAttribute("data-collision") || prop.dataset.prop === "education" || prop.dataset.prop === "save");
+  const collisionProps = Array.from(gameRoom.querySelectorAll("[data-collision], [data-prop='education'], [data-prop='save']"));
   const dialoguePanel = gameRoom.querySelector("[data-dialogue]");
   const dialogueText = gameRoom.querySelector("[data-dialogue-text]");
   const dialogueContinue = gameRoom.querySelector("[data-dialogue-advance]");
@@ -76,7 +81,8 @@ if (gameRoom instanceof HTMLElement) {
   skills: { horizontalInset: 0.08, height: 0.85 },
   piano: { horizontalInset: 0.05, height: 0.18 },
   hobbies: { horizontalInset: 0.1, height: 0.65 },
-  save: { horizontalInset: 0.1, height: 0.5 }
+  save: { horizontalInset: 0.1, height: 0.5 },
+  desk: { horizontalInset: 0, height: 1 }
 };
   const sparkleFrames = [
     "images/undertale star 1 imp.png",
@@ -94,6 +100,83 @@ if (gameRoom instanceof HTMLElement) {
   let animationTimer;
   let audioContext;
   let sparkleFrame = 0;
+
+  if (deskCollision instanceof HTMLElement) {
+    Object.assign(deskCollision.style, {
+      position: "absolute",
+      pointerEvents: "none"
+    });
+  } else {
+    console.error("Could not find the game room desk collision element.");
+  }
+
+  carpetCanvas.setAttribute("aria-hidden", "true");
+  Object.assign(carpetCanvas.style, {
+    position: "absolute",
+    inset: "0",
+    width: "100%",
+    height: "100%",
+    zIndex: "1",
+    pointerEvents: "none",
+    imageRendering: "pixelated"
+  });
+  if (world instanceof HTMLElement) world.prepend(carpetCanvas);
+  if (!ctx) console.error("Could not create a 2D context for the game room carpet.");
+
+  function drawRoomDecor() {
+    if (!(world instanceof HTMLElement) || !ctx) return;
+    const width = world.clientWidth;
+    const height = world.clientHeight;
+    if (!width || !height) return;
+
+    carpetCanvas.width = width;
+    carpetCanvas.height = height;
+    ctx.imageSmoothingEnabled = false;
+    if (carpetImage.complete && carpetImage.naturalWidth) {
+      const carpetWidth = width * (220 / 900);
+      const carpetHeight = carpetWidth * (carpetImage.naturalHeight / carpetImage.naturalWidth);
+      ctx.filter = "saturate(55%) brightness(85%) sepia(15%)";
+      ctx.drawImage(carpetImage, width * 0.51 - carpetWidth / 2, height * 0.45, carpetWidth, carpetHeight);
+      ctx.filter = "none";
+    }
+
+    if (deskImg.complete && deskImg.naturalWidth) {
+      const deskWidth = width * (115 / 900);
+      const deskHeight = deskImg.naturalHeight / deskImg.naturalWidth * deskWidth;
+      const deskLeft = width * (62 / 900);
+      const deskTop = height * (285 / 540) - height * (8 / 540) - deskHeight;
+
+      if (deskCollision instanceof HTMLElement) {
+        deskCollision.style.left = `${deskLeft}px`;
+        deskCollision.style.top = `${deskTop}px`;
+        deskCollision.style.width = `${deskWidth * 0.75}px`;
+        deskCollision.style.height = `${deskHeight}px`;
+        deskCollision.hidden = false;
+      }
+
+      ctx.filter = "sepia(90%) saturate(260%) brightness(52%) contrast(120%) hue-rotate(-22deg)";
+      ctx.drawImage(deskImg, deskLeft, deskTop, deskWidth, deskHeight);
+      ctx.filter = "none";
+    }
+  }
+
+  carpetImage.addEventListener("load", drawRoomDecor, { once: true });
+  carpetImage.addEventListener("error", () => {
+    console.error("Could not load game room carpet: images/carpet.png");
+  }, { once: true });
+  carpetImage.src = "images/carpet.png";
+  if (carpetImage.complete && carpetImage.naturalWidth) drawRoomDecor();
+
+  deskImg.addEventListener("load", () => {
+    drawRoomDecor();
+    updateDepthSorting();
+    updateNearbyProps();
+  }, { once: true });
+  deskImg.addEventListener("error", () => {
+    console.error("Could not load game room desk: images/study-desk.png");
+  }, { once: true });
+  deskImg.src = "images/study-desk.png";
+  if (deskImg.complete && deskImg.naturalWidth) drawRoomDecor();
 
   if (saveSparkle instanceof HTMLImageElement) {
     window.setInterval(() => {
@@ -239,7 +322,7 @@ if (gameRoom instanceof HTMLElement) {
     }
 
       const propBounds = prop.getBoundingClientRect();
-      const footprint = collisionFootprints[prop.dataset.prop];
+      const footprint = collisionFootprints[prop.dataset.collisionType || prop.dataset.prop];
       if (!footprint) return true;
       const horizontalInset = propBounds.width * footprint.horizontalInset;
       const obstacle = {
@@ -592,6 +675,7 @@ if (gameRoom instanceof HTMLElement) {
   });
 
   window.addEventListener("resize", () => {
+    drawRoomDecor();
     if (world instanceof HTMLElement && player instanceof HTMLElement) {
       const bounds = getFloorBounds(x);
       x = Math.max(bounds.minX, Math.min(x, bounds.maxX));
