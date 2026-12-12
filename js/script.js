@@ -41,6 +41,11 @@ if (gameRoom instanceof HTMLElement) {
   const saveSparkle = gameRoom.querySelector("[data-save-sparkle]");
   const interactionBadge = gameRoom.querySelector("[data-interaction-badge]");
   const pianoKeys = Array.from(gameRoom.querySelectorAll("[data-piano-key]"));
+  const pianoSamples = Array.from({ length: 8 }, (_, index) => `sounds/mus_piano${index + 1}.wav`);
+  const dialogueSoundPath = "sounds/SND_TXT1.wav";
+  const menuSoundPath = "sounds/snd_movemenu.wav";
+  const saveSoundPath = "sounds/snd_heal_c.wav";
+  const dialogueSoundCharacter = /[\p{L}\p{N}]/u;
   const profileText = {
     education: "Textbooks and math olympiad medals line the shelves. You entered Computer Engineering at ADA University with 660.9/700 SEC points, earning silver at AIMO & FISO and bronze at the Turkiye Math Olympiad.",
     skills: "VS Code glows on the screen. You are leveling up your skills in Python, HTML, CSS, and JavaScript.",
@@ -72,7 +77,6 @@ if (gameRoom instanceof HTMLElement) {
     ArrowLeft: "ArrowLeft", KeyA: "a",
     ArrowRight: "ArrowRight", KeyD: "d"
   };
-  const pianoNotes = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25];
   const pianoKeyMap = { a: 0, s: 1, d: 2, f: 3, g: 4, h: 5, j: 6, k: 7 };
   const floorBounds = { minX: 55, maxX: 755, minY: 135, maxY: 380 };
   const upperLeftAlcove = { minX: 115, maxX: 225, minY: 75 };
@@ -89,7 +93,6 @@ if (gameRoom instanceof HTMLElement) {
     "images/undertale star 2 imp.png"
   ];
   const heldKeys = new Set();
-  const activeVoices = new Set();
   let x = 0;
   let y = 0;
   let facing = "down";
@@ -98,7 +101,7 @@ if (gameRoom instanceof HTMLElement) {
   let typingTimer;
   let moveTimer;
   let animationTimer;
-  let audioContext;
+  let keyboardNavigation = false;
   let sparkleFrame = 0;
 
   if (deskCollision instanceof HTMLElement) {
@@ -381,32 +384,52 @@ if (gameRoom instanceof HTMLElement) {
     return nearestIsReachable ? nearestProp : null;
   }
 
+  function playSound(source, volume, playbackRate = 1, onError) {
+    const audio = new Audio(source);
+    audio.volume = volume;
+    audio.playbackRate = playbackRate;
+    audio.addEventListener("error", () => {
+      const error = audio.error;
+      console.error(`Could not load audio: ${source}`, error);
+      if (onError) onError(error);
+    }, { once: true });
+
+    const playback = audio.play();
+    if (playback) {
+      playback.catch((error) => {
+        console.error(`Could not play audio: ${source}`, error);
+        if (onError) onError(error);
+      });
+    }
+    return audio;
+  }
+
+  function playMenuSound() {
+    playSound(menuSoundPath, 0.22);
+  }
+
   function typeDialogue(message) {
     if (!(dialogueText instanceof HTMLElement)) return;
     window.clearInterval(typingTimer);
     dialogueText.textContent = "";
     const characters = Array.from(message);
     let position = 0;
+    let audibleCharacters = 0;
     typingTimer = window.setInterval(() => {
-      dialogueText.textContent += characters[position];
+      const character = characters[position];
+      dialogueText.textContent += character;
+      if (dialogueSoundCharacter.test(character)) {
+        audibleCharacters += 1;
+        if (audibleCharacters % 2 === 0) playSound(dialogueSoundPath, 0.45);
+      }
       position += 1;
       if (position >= characters.length) window.clearInterval(typingTimer);
     }, 27);
   }
 
-  function stopPianoNotes() {
-    if (!audioContext) return;
-    const now = audioContext.currentTime;
-    activeVoices.forEach((voice) => {
-      voice.gain.gain.cancelScheduledValues(now);
-      voice.gain.gain.setTargetAtTime(0.0001, now, 0.018);
-      voice.oscillator.stop(now + 0.08);
-    });
-  }
-
   function closePanel() {
+    if (isPianoOpen()) playMenuSound();
     window.clearInterval(typingTimer);
-    stopPianoNotes();
     panelMode = null;
     if (dialoguePanel instanceof HTMLElement) {
       dialoguePanel.hidden = true;
@@ -419,7 +442,6 @@ if (gameRoom instanceof HTMLElement) {
 
   function showDialogue(message) {
     if (!(dialoguePanel instanceof HTMLElement) || !(pianoControls instanceof HTMLElement)) return;
-    stopPianoNotes();
     heldKeys.clear();
     endWalking();
     panelMode = "dialogue";
@@ -441,9 +463,7 @@ if (gameRoom instanceof HTMLElement) {
     dialoguePanel.hidden = false;
     pianoControls.hidden = false;
     if (dialogueContinue instanceof HTMLButtonElement) dialogueContinue.hidden = true;
-    if (dialogueText instanceof HTMLElement) {
-      dialogueText.textContent = profileText.piano;
-    }
+    typeDialogue(profileText.piano);
     if (pianoStatus instanceof HTMLElement) pianoStatus.textContent = "";
     updateNearbyProps();
   }
@@ -468,72 +488,18 @@ if (gameRoom instanceof HTMLElement) {
     const message = profileText[propId];
     if (!message) return;
     if (dialogueText instanceof HTMLElement) dialogueText.dataset.messageKey = propId;
+    if (propId === "save") playSound(saveSoundPath, 0.75);
     showDialogue(message);
   }
 
   function playPianoNote(noteIndex) {
     if (!isPianoOpen()) return;
-    const AudioContextConstructor = window.AudioContext;
-    if (!AudioContextConstructor) {
-      if (pianoStatus instanceof HTMLElement) pianoStatus.textContent = "Audio playback is not supported in this browser.";
-      return;
-    }
-
-    try {
-      if (!audioContext) audioContext = new AudioContextConstructor();
-      const play = () => {
-        if (!isPianoOpen()) return;
-        const start = audioContext.currentTime;
-        const filter = audioContext.createBiquadFilter();
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(1900, start);
-        filter.Q.setValueAtTime(0.65, start);
-        filter.connect(audioContext.destination);
-
-        const partials = [
-          { multiplier: 1, gain: 0.075, decay: 2.0 },
-          { multiplier: 2.01, gain: 0.019, decay: 1.35 },
-          { multiplier: 3.02, gain: 0.007, decay: 0.9 }
-        ];
-        let remaining = partials.length;
-
-        partials.forEach((partial) => {
-          const oscillator = audioContext.createOscillator();
-          const envelope = audioContext.createGain();
-          oscillator.type = "sine";
-          oscillator.frequency.setValueAtTime(pianoNotes[noteIndex] * partial.multiplier, start);
-          envelope.gain.setValueAtTime(partial.gain, start);
-          envelope.gain.exponentialRampToValueAtTime(0.0001, start + partial.decay);
-          oscillator.connect(envelope);
-          envelope.connect(filter);
-          const voice = { oscillator, gain: envelope };
-          activeVoices.add(voice);
-          oscillator.addEventListener("ended", () => {
-            activeVoices.delete(voice);
-            oscillator.disconnect();
-            envelope.disconnect();
-            remaining -= 1;
-            if (remaining === 0) filter.disconnect();
-          }, { once: true });
-          oscillator.start(start);
-          oscillator.stop(start + 2.05);
-        });
-
-        if (pianoStatus instanceof HTMLElement) pianoStatus.textContent = "A soft note rings through the room.";
-      };
-
-      if (audioContext.state === "suspended") {
-        audioContext.resume().then(play).catch((error) => {
-          if (pianoStatus instanceof HTMLElement) pianoStatus.textContent = "Could not start piano audio. Try pressing a note again.";
-          console.error("Could not resume piano audio.", error);
-        });
-      } else {
-        play();
-      }
-    } catch (error) {
+    const sample = pianoSamples[noteIndex];
+    if (!sample) return;
+    playSound(sample, 0.8, 1, () => {
       if (pianoStatus instanceof HTMLElement) pianoStatus.textContent = "Could not play that piano note.";
-      console.error("Could not play piano note.", error);
-    }
+    });
+    if (pianoStatus instanceof HTMLElement) pianoStatus.textContent = "A soft note rings through the room.";
   }
 
   function movePlayer() {
@@ -600,6 +566,24 @@ if (gameRoom instanceof HTMLElement) {
         updateDepthSorting();
         updateNearbyProps();
       }, { once: true });
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("button")) playMenuSound();
+  });
+
+  document.addEventListener("pointerdown", () => {
+    keyboardNavigation = false;
+  }, true);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Tab") keyboardNavigation = true;
+  }, true);
+
+  document.addEventListener("focusin", (event) => {
+    if (keyboardNavigation && event.target instanceof HTMLElement && gameRoom.contains(event.target)) {
+      playMenuSound();
     }
   });
 
